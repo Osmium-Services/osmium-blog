@@ -12,8 +12,9 @@ class BlogSchema
     /**
      * @param array<string, mixed> $post a row from BlogPost::findPublishedByPageId()
      * @param array<string, mixed> $data the page data core hands a claim (site, page, template)
+     * @param string|null $organisationId the @id of the site's organisation when the Schema service prints one
      */
-    public static function script(array $post, array $data): string
+    public static function script(array $post, array $data, ?string $organisationId = null): string
     {
         $site = $data['site'] ?? [];
         $fqdn = (string) ($site['FQDN'] ?? '');
@@ -29,11 +30,8 @@ class BlogSchema
             'datePublished' => self::iso($post['published_at'] ?? null),
             'dateModified' => self::iso($post['updated_at'] ?? $post['published_at'] ?? null),
             'author' => self::author($post, $siteName),
-            'publisher' => ['@type' => 'Organization', 'name' => $siteName],
+            'publisher' => self::publisher($site, $organisationId),
         ];
-
-        $logo = $site['logoDark'] ?? $site['logoLight'] ?? null;
-        if ($logo) $schema['publisher']['logo'] = ['@type' => 'ImageObject', 'url' => $fqdn . $logo];
 
         $schema = \array_filter($schema, fn ($value) => $value !== '' && $value !== null);
 
@@ -41,6 +39,29 @@ class BlogSchema
         $json = \json_encode($schema, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_HEX_AMP);
 
         return '<script type="application/ld+json">' . $json . '</script>';
+    }
+
+    /**
+     * The id the Schema service gives its Organization: its saved address, else the site's own, plus #organization.
+     *
+     * @param array<string, mixed> $schemaConfig the Schema service's settings, as core's serviceConfigContext() gives them
+     */
+    public static function organisationId(array $schemaConfig, string $fqdn): string
+    {
+        $baseUrl = \rtrim(\trim((string) ($schemaConfig['url'] ?? '')) ?: $fqdn, '/');
+
+        return $baseUrl . '/#organization';
+    }
+
+    private static function publisher(array $site, ?string $organisationId): array
+    {
+        if ($organisationId !== null) return ['@id' => $organisationId];
+
+        $publisher = ['@type' => 'Organization', 'name' => (string) ($site['name'] ?? '')];
+        $logo = $site['logoDark'] ?? $site['logoLight'] ?? null;
+        if ($logo) $publisher['logo'] = ['@type' => 'ImageObject', 'url' => (string) ($site['FQDN'] ?? '') . $logo];
+
+        return $publisher;
     }
 
     public static function authorName(array $post): string

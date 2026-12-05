@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Blog\Models;
 
+use Osmium\Core\Library\ServiceLoader;
+use Osmium\Core\Models\ServiceModel;
+
 /**
  * Answers core's `page.claim` hook. Two pages are the blog's: the index (the page at /blog, or whichever section
  * BlogSettings::indexSlug() names) and a
@@ -71,6 +74,19 @@ class BlogClaim
         ];
     }
 
+    /**
+     * Null unless the Schema service is installed to print the organisation a post can point at.
+     */
+    private static function organisationId(object $osmium): ?string
+    {
+        $services = new ServiceLoader(new ServiceModel($osmium->dataSource));
+        if (!$services->isEnabled('schema')) return null;
+
+        $schemaConfig = (array) ($services->serviceConfigContext()['schema'] ?? []);
+
+        return BlogSchema::organisationId($schemaConfig, (string) $osmium->config->site->FQDN);
+    }
+
     private static function post(array $post, array $payload, bool $isPreview): array
     {
         $post['hero_src'] = BlogImages::bestSrc((string) ($post['hero_image'] ?? ''), $payload['osmium']);
@@ -81,7 +97,7 @@ class BlogClaim
         if ($shareImage) $data['site']['socialImage'] = $payload['osmium']->config->site->FQDN . $shareImage;
 
         $withShareImage = \array_replace_recursive($payload['data'] ?? [], $data);
-        $data['blogPostSchema'] = BlogSchema::script($post, $withShareImage);
+        $data['blogPostSchema'] = BlogSchema::script($post, $withShareImage, self::organisationId($payload['osmium']));
 
         return ['view' => BlogSettings::indexSlug() . '/views/post.phtml', 'data' => $data];
     }
