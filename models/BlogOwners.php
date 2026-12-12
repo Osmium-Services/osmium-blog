@@ -11,7 +11,7 @@ namespace Osmium\Services\Blog\Models;
 class BlogOwners
 {
     /**
-     * @param array{osmium: object} $payload
+     * @param array{osmium: \Osmium\Core\Osmium} $payload
      * @return array<int, array{label: string, editUrl: string}> keyed by page id
      */
     public static function pages(array $payload): array
@@ -19,7 +19,10 @@ class BlogOwners
         return self::owned($payload['osmium']->dataSource);
     }
 
-    /** @return array<int, array{label: string, editUrl: string}> keyed by page id */
+    /**
+     * @param \Osmium\Core\Library\OsmiumPDO $dataSource
+     * @return array<int, array{label: string, editUrl: string}> keyed by page id
+     */
     private static function owned(object $dataSource): array
     {
         $posts = new BlogPost($dataSource);
@@ -38,7 +41,7 @@ class BlogOwners
     /**
      * The blog's posts and index page, for the `sitemap.groups` hook: one child sitemap of its own.
      *
-     * @param array{dataSource: object} $payload
+     * @param array{dataSource: \Osmium\Core\Library\OsmiumPDO} $payload
      * @return array{key: string, label: string, pageIds: array<int, int>, hiddenPageIds: array<int, int>}
      */
     public static function sitemapGroups(array $payload): array

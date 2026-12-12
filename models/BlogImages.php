@@ -87,6 +87,7 @@ class BlogImages
      * What a front-end page should load for a hero: asked of core's Image with no extension, so it gives back the best
      * copy that exists (AVIF, then WebP, then JPG or PNG). The stored address when core has nothing better.
      */
+    /** @param \Osmium\Core\Osmium $osmium */
     public static function bestSrc(string $heroImage, object $osmium): string
     {
         if ($heroImage === '') return '';

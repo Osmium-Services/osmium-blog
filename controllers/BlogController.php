@@ -396,7 +396,7 @@ class BlogController extends AdminController
     {
         $changed = \max($post['updated_at'] ?? '', $post['deleted_at'] ?? '', $post['created_at']);
 
-        return $this->formatPost($post) + ['updated_label' => \date('j M Y, g:ia', \strtotime((string) $changed))];
+        return $this->formatPost($post) + ['updated_label' => \date('j M Y, g:ia', (\strtotime((string) $changed) ?: 0))];
     }
 
     private function isPost(): bool

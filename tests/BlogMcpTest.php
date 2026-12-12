@@ -68,9 +68,9 @@ final class BlogMcpTest extends TestCase
         $this->assertSame(['/blog/draft', '/blog/live', '/blog/binned'], \array_column($list, 'address'));
         $this->assertArrayNotHasKey('deleted_at', $list[0]);
         $this->assertSame('2026-10-03 08:00:00', $list[2]['deleted_at']);
-        $this->assertStringNotContainsString('Secret', \json_encode($list));
-        $this->assertStringNotContainsString('Private', \json_encode($list));
-        $this->assertStringNotContainsString('author', \json_encode($list));
+        $this->assertStringNotContainsString('Secret', \json_encode($list, JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString('Private', \json_encode($list, JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString('author', \json_encode($list, JSON_THROW_ON_ERROR));
     }
 
     public function test_the_id_and_title_must_be_a_positive_whole_number_and_a_non_blank_string(): void

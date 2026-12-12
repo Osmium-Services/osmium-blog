@@ -26,7 +26,7 @@ class BlogClaim
     private const INDEX_LIMIT = 500;
 
     /**
-     * @param array{pageId: int, slug: string, osmium: object, data?: array} $payload
+     * @param array{pageId: int, slug: string, osmium: \Osmium\Core\Osmium, data?: array} $payload
      * @param array<string, mixed> $payload
      * @return array<string, mixed>|null
      */
@@ -63,7 +63,10 @@ class BlogClaim
         return $isSignedIn && !$isLocked;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     * @return array<string, mixed>
+     */
     private static function index(BlogPost $posts, object $osmium): array
     {
         $all = \array_map(
@@ -79,6 +82,8 @@ class BlogClaim
 
     /**
      * Null unless the Schema service is installed to print the organisation a post can point at.
+     *
+     * @param \Osmium\Core\Osmium $osmium
      */
     private static function organisationId(object $osmium): ?string
     {

@@ -86,14 +86,14 @@ class BlogDraftBinTest extends DatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return $this->db->prepare("SELECT * FROM {$prefix}pages WHERE url = :url", [':url' => $url])->single();
+        return $this->db->prepare("SELECT * FROM {$prefix}pages WHERE url = :url", [':url' => $url])->single() ?: [];
     }
 
     private function pageCount(): int
     {
         $prefix = $this->db->tablePrefix();
 
-        return (int) $this->db->prepare("SELECT COUNT(*) AS total FROM {$prefix}pages")->single()['total'];
+        return (int) ($this->db->prepare("SELECT COUNT(*) AS total FROM {$prefix}pages")->single()['total'] ?? 0);
     }
 
     /**
@@ -344,7 +344,7 @@ class BlogDraftBinTest extends DatabaseTestCase
         $this->assertNotContains("{$this->runTag} listed-gone", $titles($normal));
         $this->assertContains("{$this->runTag} listed-gone", $titles($bin));
         $this->assertNotContains("{$this->runTag} listed-live", $titles($bin));
-        $this->assertStringNotContainsString('author', \json_encode($normal));
+        $this->assertStringNotContainsString('author', \json_encode($normal, JSON_THROW_ON_ERROR));
         $this->assertSame($live['id'], (int) \array_values(\array_filter($normal['posts'], fn(array $p): bool => $p['title'] === "{$this->runTag} listed-live"))[0]['id']);
     }
 }
