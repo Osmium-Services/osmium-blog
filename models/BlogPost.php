@@ -18,6 +18,7 @@ class BlogPost extends Model
 
     /**
      * The published post behind a pages row, or null when the page is not a post (or is still a draft)
+     * @return array<string, mixed>|null
      */
     public function findPublishedByPageId(int $pageId): ?array
     {
@@ -51,6 +52,7 @@ class BlogPost extends Model
 
     /**
      * The post behind a pages row whatever its state (draft or published), for an admin's preview
+     * @return array<string, mixed>|null
      */
     public function findByPageId(int $pageId): ?array
     {
@@ -63,6 +65,7 @@ class BlogPost extends Model
 
     /**
      * Every post with its page's url and title and its author's name, newest first
+     * @return list<array<string, mixed>>
      */
     public function listAll(): array
     {
@@ -73,6 +76,7 @@ class BlogPost extends Model
 
     /**
      * Posts created or changed in the last 24 hours, newest change first, capped at 10
+     * @return list<array<string, mixed>>
      */
     public function listRecent(): array
     {
@@ -83,6 +87,7 @@ class BlogPost extends Model
 
     /**
      * Every post whose page is in the bin, with its page's url and title, most recently deleted first
+     * @return list<array<string, mixed>>
      */
     public function listDeleted(): array
     {
@@ -93,6 +98,7 @@ class BlogPost extends Model
 
     /**
      * A post whose page is in the bin, or null when the post is not there or is not deleted
+     * @return array<string, mixed>|null
      */
     public function getDeletedById(int $id): ?array
     {
@@ -103,6 +109,7 @@ class BlogPost extends Model
         return $post === false ? null : $post;
     }
 
+    /** @return array<string, mixed>|null */
     public function getById(int $id): ?array
     {
         $this->database->query($this->loadSqlFile('blog-post-get.sql'));
@@ -114,6 +121,7 @@ class BlogPost extends Model
 
     /**
      * Active admin users who can be named as an author
+     * @return list<array<string, mixed>>
      */
     public function authors(): array
     {
@@ -170,6 +178,7 @@ class BlogPost extends Model
     /**
      * Pages the editor can link to: ordinary pages, shop categories and products, and published
      * posts (never drafts). Each row is id, url, title and type (page|category|product|post).
+     * @return list<array<string, mixed>>
      */
     public function linkTargets(): array
     {
@@ -184,6 +193,7 @@ class BlogPost extends Model
      * id, excerpt, link_text (the wording for the post's link, or null), hero_image, published_at, url (the page address without a leading slash - link
      * with $urls->to('/' . $url . '/')), title and the author's first_name and last_name. Posts dated
      * in the future (scheduled) stay hidden until their time.
+     * @return list<array<string, mixed>>
      */
     public function published(int $limit, int $offset = 0): array
     {
@@ -195,6 +205,7 @@ class BlogPost extends Model
         return $this->database->resultset();
     }
 
+    /** @return list<array<string, mixed>> */
     public function latest(int $count): array
     {
         return $this->published(limit: $count);
@@ -210,6 +221,7 @@ class BlogPost extends Model
 
     /**
      * Every pages row a post sits behind (binned pages too, so the Pages bin cannot permanently delete one), as post id and page id, for the admin Pages list
+     * @return list<array<string, mixed>>
      */
     public function ownedPages(): array
     {

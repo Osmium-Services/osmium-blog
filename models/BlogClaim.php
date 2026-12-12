@@ -27,6 +27,8 @@ class BlogClaim
 
     /**
      * @param array{pageId: int, slug: string, osmium: object, data?: array} $payload
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>|null
      */
     public static function page(array $payload): ?array
     {
@@ -61,6 +63,7 @@ class BlogClaim
         return $isSignedIn && !$isLocked;
     }
 
+    /** @return array<string, mixed> */
     private static function index(BlogPost $posts, object $osmium): array
     {
         $all = \array_map(
@@ -87,6 +90,11 @@ class BlogClaim
         return BlogSchema::organisationId($schemaConfig, (string) $osmium->config->site->FQDN);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, mixed> $post
+     * @return array<string, mixed>
+     */
     private static function post(array $post, array $payload, bool $isPreview): array
     {
         $post['hero_src'] = BlogImages::bestSrc((string) ($post['hero_image'] ?? ''), $payload['osmium']);

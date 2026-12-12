@@ -53,6 +53,10 @@ class BlogSchema
         return $baseUrl . '/#organization';
     }
 
+    /**
+     * @param array<string, mixed> $site
+     * @return array<string, mixed>
+     */
     private static function publisher(array $site, ?string $organisationId): array
     {
         if ($organisationId !== null) return ['@id' => $organisationId];
@@ -64,11 +68,16 @@ class BlogSchema
         return $publisher;
     }
 
+    /** @param array<string, mixed> $post */
     public static function authorName(array $post): string
     {
         return \trim(($post['first_name'] ?? '') . ' ' . ($post['last_name'] ?? ''));
     }
 
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, mixed>
+     */
     private static function author(array $post, string $siteName): array
     {
         $name = self::authorName($post);

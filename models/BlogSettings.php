@@ -15,8 +15,10 @@ class BlogSettings
     public const CONFIG_PATH = 'app/config/services/osmium-blog.json.php';
     public const DEFAULT_INDEX_SLUG = 'blog';
 
+    /** @var array<string, mixed>|null */
     private static ?array $settings = null;
 
+    /** @return array<string, mixed> */
     public static function get(): array
     {
         if (self::$settings !== null) return self::$settings;
@@ -62,6 +64,7 @@ class BlogSettings
         return self::get()['indexSlug'];
     }
 
+    /** @return array<string, mixed> */
     private static function defaults(): array
     {
         return ['defaultAuthorId' => 0, 'indexSlug' => self::DEFAULT_INDEX_SLUG];

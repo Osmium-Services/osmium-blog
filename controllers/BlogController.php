@@ -65,6 +65,7 @@ class BlogController extends AdminController
         $this->setView('blog/edit.phtml');
     }
 
+    /** @param array<string, mixed>|null $post */
     private function prepareFormData(BlogPost $model, int $id, ?array $post): void
     {
         $slug = $post ? \substr($post['url'], \strlen(BlogSettings::indexSlug() . '/')) : '';
@@ -97,7 +98,7 @@ class BlogController extends AdminController
         return $wasSaved;
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -135,6 +136,10 @@ class BlogController extends AdminController
     // Action helpers
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function save(int $id, array $input): array
     {
         $title = \trim((string) ($input['title'] ?? ''));
@@ -210,6 +215,7 @@ class BlogController extends AdminController
     }
 
     /**
+     * @param array<string, mixed> $file
      * @return array{success: bool, url: string, width: int, height: int}
      */
     private function uploadImage(array $file, string $postSlug): array
@@ -263,6 +269,7 @@ class BlogController extends AdminController
     /**
      * Soft delete: the page goes to the Pages bin and the post row stays, so a restore brings it all back.
      * An optional redirect sends the old address to another page of the site until the post is restored
+     * @return array<string, mixed>
      */
     private function deletePost(int $id, string $redirectTarget): array
     {
@@ -271,6 +278,7 @@ class BlogController extends AdminController
         return ['success' => true];
     }
 
+    /** @return array<string, mixed> */
     private function restorePost(int $id): array
     {
         $this->bin()->restore($id);
@@ -281,6 +289,7 @@ class BlogController extends AdminController
     /**
      * Admins only, and only from the bin. The page goes for good too: a restored page would be an empty 404,
      * and a soft-deleted row would keep the address from being reused
+     * @return array<string, mixed>
      */
     private function permanentlyDeletePost(int $id): array
     {
@@ -301,6 +310,7 @@ class BlogController extends AdminController
     /**
      * Publishing stamps the date once; a date typed into the editor wins. A published post with a future date is
      * scheduled: it goes live (page, index, sitemap) when that time arrives, with nothing else to do
+     * @param array<string, mixed> $input
      */
     private function publishedAt(array $input, bool $isPublished): ?string
     {
@@ -339,6 +349,10 @@ class BlogController extends AdminController
         return new BlogDraft(new BlogPost($this->osmium->dataSource), $this->pages(), $this->logChange(...));
     }
 
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, mixed>
+     */
     private function formatPost(array $post): array
     {
         $isPublished = (bool) $post['is_published'];
@@ -374,6 +388,10 @@ class BlogController extends AdminController
         return $this->osmium->imagePath(\substr($base, \strlen($images)));
     }
 
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, mixed>
+     */
     private function formatRecentPost(array $post): array
     {
         $changed = \max($post['updated_at'] ?? '', $post['deleted_at'] ?? '', $post['created_at']);

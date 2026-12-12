@@ -96,7 +96,10 @@ class BlogDraftBinTest extends DatabaseTestCase
         return (int) $this->db->prepare("SELECT COUNT(*) AS total FROM {$prefix}pages")->single()['total'];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'osmium' => (object) ['config' => (object) ['site' => (object) []]], 'actor' => 'tester'];

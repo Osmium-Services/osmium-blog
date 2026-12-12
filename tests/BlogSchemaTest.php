@@ -47,6 +47,7 @@ final class BlogSchemaTest extends TestCase
         $this->assertSame('https://example.test/#organization', $id);
     }
 
+    /** @return array<string, mixed> */
     private function publisher(?string $organisationId): array
     {
         $html = BlogSchema::script([], ['site' => self::SITE], $organisationId);
