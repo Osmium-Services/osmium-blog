@@ -33,7 +33,7 @@ class BlogSchema
             'publisher' => self::publisher($site, $organisationId),
         ];
 
-        $schema = \array_filter($schema, fn ($value) => $value !== '' && $value !== null);
+        $schema = \array_filter($schema, fn ($value) => $value !== '');
 
         // HEX_TAG keeps a post title containing "</script>" from ending the tag early
         $json = \json_encode($schema, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_HEX_AMP);
