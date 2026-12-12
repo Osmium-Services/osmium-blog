@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Blog\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Blog\Models\BlogPost;
 use Osmium\Services\Blog\Models\BlogDraft;
@@ -22,7 +23,7 @@ class SettingsController extends AdminController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') $this->handleSubmit();
 
         $this->data['admin']['settings'] = BlogSettings::get();
-        $this->data['admin']['authors'] = (new BlogPost($this->osmium->dataSource))->authors();
+        $this->data['admin']['authors'] = (new BlogPost($this->database()))->authors();
         $this->data['admin']['settingsSaved'] = $_SESSION['blog_settings_saved'] ?? false;
         $this->data['admin']['settingsError'] = $_SESSION['blog_settings_error'] ?? false;
         unset($_SESSION['blog_settings_saved'], $_SESSION['blog_settings_error']);
@@ -38,7 +39,7 @@ class SettingsController extends AdminController
         }
 
         $authorId = (int) ($_POST['default_author_id'] ?? 0);
-        $knownIds = \array_map('intval', \array_column((new BlogPost($this->osmium->dataSource))->authors(), 'id'));
+        $knownIds = \array_map('intval', \array_column((new BlogPost($this->database()))->authors(), 'id'));
         if (!\in_array($authorId, $knownIds, true)) $authorId = 0;
 
         $indexSlug = BlogDraft::cleanSlug((string) ($_POST['index_slug'] ?? ''));
@@ -53,5 +54,14 @@ class SettingsController extends AdminController
 
         $_SESSION['blog_settings_saved'] = true;
         $this->redirect('settings/blog/');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
     }
 }

@@ -87,12 +87,20 @@ class BlogClaim
      */
     private static function organisationId(object $osmium): ?string
     {
-        $services = new ServiceLoader(new ServiceModel($osmium->dataSource));
+        $database = $osmium->dataSource;
+        $noDatabase = $database === null;
+        if ($noDatabase) throw new \LogicException('The database is not connected');
+
+        $services = new ServiceLoader(new ServiceModel($database));
         if (!$services->isEnabled('schema')) return null;
 
         $schemaConfig = (array) ($services->serviceConfigContext()['schema'] ?? []);
 
-        return BlogSchema::organisationId($schemaConfig, (string) $osmium->config->site->FQDN);
+        $config = $osmium->config;
+        $noConfig = $config === null;
+        if ($noConfig) throw new \LogicException('The site config is not loaded');
+
+        return BlogSchema::organisationId($schemaConfig, (string) $config->site->FQDN);
     }
 
     /**

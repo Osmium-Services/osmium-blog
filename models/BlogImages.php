@@ -92,8 +92,13 @@ class BlogImages
     {
         if ($heroImage === '') return '';
 
-        $images = (string) $osmium->config->site->imagesPath;
+        $config = $osmium->config;
+        $noConfig = $config === null;
+        if ($noConfig) throw new \LogicException('The site config is not loaded');
+
+        $images = (string) $config->site->imagesPath;
         $partial = \preg_replace('/\.[a-z0-9]+$/i', '', $heroImage);
+        if ($partial === null) return $heroImage;
         if (!\str_starts_with($partial, $images . '/')) return $heroImage;
 
         $best = $osmium->imagePath(\substr($partial, \strlen($images)));

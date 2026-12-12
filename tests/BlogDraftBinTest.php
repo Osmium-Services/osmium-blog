@@ -114,6 +114,7 @@ class BlogDraftBinTest extends DatabaseTestCase
 
         $page = $this->pageRow("blog/{$slug}");
         $post = $this->posts->getById($draft['id']);
+        $this->assertNotNull($post);
 
         $this->assertSame("/blog/{$slug}", $draft['address']);
         $this->assertSame('noindex,nofollow', $page['robots']);
@@ -143,7 +144,9 @@ class BlogDraftBinTest extends DatabaseTestCase
     {
         $draft = $this->newDraft('markup', "One\n\n<script>alert(1)</script>");
 
-        $body = $this->posts->getById($draft['id'])['body'];
+        $post = $this->posts->getById($draft['id']);
+        $this->assertNotNull($post);
+        $body = $post['body'];
 
         $this->assertStringContainsString('<p>One</p>', $body);
         $this->assertStringNotContainsString('<script>', $body);
@@ -154,7 +157,9 @@ class BlogDraftBinTest extends DatabaseTestCase
     {
         $draft = $this->draft()->create("{$this->runTag} extras", 'Text', '', '   ', ' A summary for search ');
 
-        $this->assertNull($this->posts->getById($draft['id'])['excerpt']);
+        $post = $this->posts->getById($draft['id']);
+        $this->assertNotNull($post);
+        $this->assertNull($post['excerpt']);
         $this->assertSame('A summary for search', $this->pageRow('blog/' . \strtolower($this->runTag) . '-extras')['description']);
     }
 
@@ -256,6 +261,7 @@ class BlogDraftBinTest extends DatabaseTestCase
         $this->bin()->restore($draft['id']);
 
         $post = $this->posts->getById($draft['id']);
+        $this->assertNotNull($post);
 
         $this->assertSame(0, (int) $post['is_published']);
         $this->assertNull($post['published_at']);

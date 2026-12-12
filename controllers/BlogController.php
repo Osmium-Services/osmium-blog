@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Blog\Controllers;
 
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Services\Blog\Models\BlogBin;
@@ -31,12 +33,12 @@ class BlogController extends AdminController
 
     public function index(): void
     {
-        $posts = (new BlogPost($this->osmium->dataSource))->listAll();
+        $posts = (new BlogPost($this->database()))->listAll();
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
         $this->data['admin']['posts'] = \array_map($this->formatPost(...), $posts);
-        $this->data['admin']['recentPosts'] = \array_map($this->formatRecentPost(...), (new BlogPost($this->osmium->dataSource))->listRecent());
-        $this->data['admin']['deletedPosts'] = \array_map($this->formatPost(...), (new BlogPost($this->osmium->dataSource))->listDeleted());
+        $this->data['admin']['recentPosts'] = \array_map($this->formatRecentPost(...), (new BlogPost($this->database()))->listRecent());
+        $this->data['admin']['deletedPosts'] = \array_map($this->formatPost(...), (new BlogPost($this->database()))->listDeleted());
         $this->data['admin']['redirectTargets'] = $this->linkTargets();
         $this->data['admin']['lists'] = require __DIR__ . '/../lists/posts.php';
         $this->data['admin']['activeEditors'] = $this->activeEditors(self::RECORD_TYPE);
@@ -47,13 +49,13 @@ class BlogController extends AdminController
     public function add(): void
     {
         $this->osmium->clearStashedQuerystring();
-        $this->prepareFormData(model: new BlogPost($this->osmium->dataSource), id: 0, post: null);
+        $this->prepareFormData(model: new BlogPost($this->database()), id: 0, post: null);
         $this->setView('blog/add.phtml');
     }
 
     public function edit(): void
     {
-        $model = new BlogPost($this->osmium->dataSource);
+        $model = new BlogPost($this->database());
 
         $id = (int) $this->osmium->getStashedParam(key: 'id', default: 0); // Core moves query params out of $_GET
         $this->osmium->clearStashedQuerystring();
@@ -156,7 +158,7 @@ class BlogController extends AdminController
         $publishedAt = $this->publishedAt(input: $input, isPublished: $isPublished);
 
         $pages = $this->pages();
-        $model = new BlogPost($this->osmium->dataSource);
+        $model = new BlogPost($this->database());
         $existing = $id === 0 ? null : $model->getById($id);
         if ($id !== 0 && !$existing) throw new \InvalidArgumentException('Post not found');
 
@@ -199,9 +201,9 @@ class BlogController extends AdminController
      */
     private function linkTargets(): array
     {
-        $trailingSlash = $this->osmium->config->site->urlTrailingSlash ?? false;
+        $trailingSlash = $this->config()->site->urlTrailingSlash ?? false;
         $targets = [];
-        foreach ((new BlogPost($this->osmium->dataSource))->linkTargets() as $page) {
+        foreach ((new BlogPost($this->database()))->linkTargets() as $page) {
             $isHome = \in_array($page['url'], ['', '/'], true);
             $url = $isHome ? '/' : '/' . $page['url'] . ($trailingSlash ? '/' : '');
             $targets[] = [
@@ -296,7 +298,7 @@ class BlogController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \RuntimeException('Permission denied');
 
-        $model = new BlogPost($this->osmium->dataSource);
+        $model = new BlogPost($this->database());
         $post = $model->getDeletedById($id);
         if (!$post) throw new \InvalidArgumentException('Deleted post not found');
 
@@ -330,13 +332,13 @@ class BlogController extends AdminController
     {
         return new AdminPages(
             page: $this->admin->model->page,
-            urlTrailingSlash: $this->osmium->config->site->urlTrailingSlash ?? false,
+            urlTrailingSlash: $this->config()->site->urlTrailingSlash ?? false,
         );
     }
 
     private function bin(): BlogBin
     {
-        return new BlogBin(new BlogPost($this->osmium->dataSource), $this->pages(), $this->logChange(...));
+        return new BlogBin(new BlogPost($this->database()), $this->pages(), $this->logChange(...));
     }
 
     private function blogIndexPageId(): ?int
@@ -346,7 +348,7 @@ class BlogController extends AdminController
 
     private function draft(): BlogDraft
     {
-        return new BlogDraft(new BlogPost($this->osmium->dataSource), $this->pages(), $this->logChange(...));
+        return new BlogDraft(new BlogPost($this->database()), $this->pages(), $this->logChange(...));
     }
 
     /**
@@ -356,7 +358,7 @@ class BlogController extends AdminController
     private function formatPost(array $post): array
     {
         $isPublished = (bool) $post['is_published'];
-        $trailingSlash = $this->osmium->config->site->urlTrailingSlash ?? false;
+        $trailingSlash = $this->config()->site->urlTrailingSlash ?? false;
         $author = \trim(($post['first_name'] ?? '') . ' ' . ($post['last_name'] ?? ''));
         $date = $post['published_at'] ?? $post['updated_at'];
         $isScheduled = $isPublished && !empty($post['published_at']) && \strtotime($post['published_at']) > \time();
@@ -381,7 +383,7 @@ class BlogController extends AdminController
     {
         if ($heroImage === '') return '';
 
-        $images = (string) $this->osmium->config->site->imagesPath;
+        $images = (string) $this->config()->site->imagesPath;
         $base = BlogImages::thumbBase($heroImage, $kind);
         if (!\str_starts_with($base, $images . '/')) return ''; // Core's Image only looks under the images folder
 
@@ -411,5 +413,23 @@ class BlogController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) throw new \LogicException('The site config is not loaded');
+
+        return $config;
     }
 }

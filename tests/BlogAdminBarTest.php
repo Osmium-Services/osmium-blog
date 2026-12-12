@@ -38,6 +38,7 @@ final class BlogAdminBarTest extends TestCase
     public function test_the_post_link_opens_that_posts_editor(): void
     {
         $links = BlogAdminBar::links(['context' => 'blog-post:12']);
+        $this->assertNotNull($links);
 
         $this->assertSame('blog/edit/?id=12', $links[0]['path']);
         $this->assertSame('Edit post', $links[0]['label']);
@@ -48,6 +49,7 @@ final class BlogAdminBarTest extends TestCase
     public function test_the_index_link_opens_the_blog_list(): void
     {
         $links = BlogAdminBar::links(['context' => 'blog-index:all']);
+        $this->assertNotNull($links);
 
         $this->assertSame('blog/', $links[0]['path']);
         $this->assertSame('bx-news', $links[0]['icon']);
